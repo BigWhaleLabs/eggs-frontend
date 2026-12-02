@@ -14,6 +14,9 @@ FROM node:22.23.5-bookworm-slim
 # The app never installs packages at runtime: drop npm, npx, corepack and yarn (and their CVEs)
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
   /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
+# Pick up Debian security fixes the base image does not carry yet
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+  && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 WORKDIR /app
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/dist dist
